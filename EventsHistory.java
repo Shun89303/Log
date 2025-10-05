@@ -1,79 +1,71 @@
 package log;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
+
+import java.io.*;
 import java.util.*;
 
 public class EventsHistory 
-{
-	private static ArrayList<Event> events = new ArrayList<>();
-    private static Scanner scanner = new Scanner(System.in);
-    
-    // Create a new event
-    private static void createEvent() 
-    {
-        System.out.print("Enter a short description for your event: ");
-        String desc = scanner.nextLine();
-
-        Event event = new Event(desc);
-        events.add(event);
-
-        System.out.println("✅ Event created: " + event);
-    }
-    
-    // Wait random time
-    private static void waitRandom() throws InterruptedException 
-    {
-        int waitTime = (int)(Math.random() * 1000 + 2000); // 2000–3000 ms
-        System.out.println("⏳ System will wait for " + waitTime + " milliseconds...");
-        Thread.sleep(waitTime);
-    }
-    
-    // Save all events to a file
-    private static void saveEventsToFile() 
-    {
-        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("events_history.dat"))) {
-            out.writeObject(events);
-            System.out.println("📁 Events saved to events_history.dat");
-        } catch (IOException e) {
-            System.out.println("⚠️ Error saving events: " + e.getMessage());
-        }
-    }
-    
-	public static void main(String[] args) throws InterruptedException {
-		System.out.println("=== Welcome to EventsHistory ===");
-		
-		boolean keepRunning = true;
-		
-		while (keepRunning) 
-		{
-            createEvent();
-
-            System.out.print("Do you want to create another event? (yes/no): ");
-            String answer = scanner.nextLine().trim().toLowerCase();
-
-            if (answer.equals("yes")) 
-            {
-                waitRandom();
-            } else 
-            {
-                keepRunning = false;
-            }
-        }
-		
-		System.out.println("\n📜 All events you created in this session:");
-		int count = 1;
-		for (Event event : events) 
-		{
-		    // Format the date nicely
-		    String formattedDate = String.format("%1$tY-%1$tm-%1$td %1$tH:%1$tM:%1$tS", event.getTimestamp());
-		    System.out.println(count + ". Event: " + event.getDescription() + " | Time: " + formattedDate);
-		    count++;
-		}
-
-        saveEventsToFile();
-        System.out.println("All events saved. Goodbye!");
-
+{	
+	Event createEvent(String description, int year, int month, int day) // create event object
+	{
+		return new Event(description, year, month, day);
 	}
+	
+	void addedEvent() // display event added message
+	{ 
+		System.out.println("Event added.\n-----\n");
+	}
+
+		public static void main(String[] args) throws IOException // main
+		{
+			Scanner input = new Scanner(System.in); // scanner
+			File file = new File("EventsInfo.txt"); // file
+			List<Event> events = new ArrayList<>(); // array list
+			EventsHistory eh = new EventsHistory(); // events history object
+			
+			while (true) // loop
+			{
+				System.out.println("Enter event desc:"); // ask string
+					String eD = input.nextLine();
+				
+				System.out.println("Enter deadline year:"); // year
+					int year = input.nextInt();
+					
+				System.out.println("Enter deadline month (1-12):"); // month
+					int month = input.nextInt();
+					
+				System.out.println("Enter deadline day:"); // day
+					int day = input.nextInt();
+				input.nextLine();
+				
+				events.add( eh.createEvent(eD, year, month, day) ); // create object, add to list
+				eh.addedEvent();
+				
+				System.out.println("Wanna add another event?\n(yes/no)\n-----\n"); // re-loop question
+					String answer = input.nextLine();
+				if (answer.equalsIgnoreCase("yes")) 
+				{
+					continue;
+				}
+				else 
+				{
+					break;
+				}
+			}
+			
+			System.out.println("All Events\n");
+			for (Event e: events) // print all events
+			{
+				System.out.println(e);
+				e.deadlineCounter();
+			}
+			System.out.println("\n-----\n");
+			
+			FileOutputStream fos = new FileOutputStream(file);
+			ObjectOutputStream oos = new ObjectOutputStream(fos);
+			oos.writeObject(events); // insert into file
+			oos.close(); // stream close
+			
+			input.close(); // scanner close
+		}
 
 }
